@@ -90,7 +90,7 @@ services:
     restart: unless-stopped
     healthcheck:
       <<: *healthcheck
-      test: ["CMD-SHELL", "nak relay nostr_relay:8080"]
+      test: ["CMD-SHELL", "nak req -k 1 -l 1 ws://nostr_relay:8080"]
     expose:
       - 8080  # WS
     ports:
@@ -114,6 +114,8 @@ services:
         restart: true
     volumes:
       - mostro:/home/mostro/.mostro
+      - ./docker/mostro/settings.toml:/home/mostro/.mostro/settings.toml
+      - ${HOME}/proyectos/mostro/target/debug/mostrod:/usr/local/bin/mostrod:ro
       - mostro_lnd:/lnd
 
 volumes:

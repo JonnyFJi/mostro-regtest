@@ -10,9 +10,7 @@ RUN BIN_URL=$(curl -s https://api.github.com/repos/MostroP2P/mostro/releases/lat
   && TMP_DIR=$(mktemp -d) \
   && cd $TMP_DIR \
   && curl -SLO $BIN_URL \
-  && tar -xzf ${BIN_URL##*/} \
-  && DIR_NAME=${BIN_URL##*mostro-} && DIR_NAME=${DIR_NAME%.tar.gz} \
-  && install $DIR_NAME/mostrod /usr/local/bin \
+  && install ${BIN_URL##*/} /usr/local/bin/mostrod \
   && cd - \
   && rm -rf $TMP_DIR
 
@@ -33,7 +31,7 @@ RUN apt-get update && \
     && cd .. \
     && rm -rf mostro-cli \
      # Install nak before cleanup
-    && BIN_URL=$(curl -s https://api.github.com/repos/fiatjaf/nak/releases/latest | grep -oP '"browser_download_url":\s*"\K[^"]+' | grep linux-amd64) \
+    && BIN_URL=$(curl -s https://api.github.com/repos/fiatjaf/nak/releases/latest | grep -oP '"browser_download_url":\s*"\K[^"]+' | grep -v nodb | grep linux-amd64) \
     && TMP_DIR=$(mktemp -d) \
     && cd $TMP_DIR \
     && curl -SLO $BIN_URL \
