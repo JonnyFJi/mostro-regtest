@@ -65,3 +65,4 @@ payout_max_retries = 5
 payout_claim_window_days = 15
 maker_bond_payment_timeout_seconds = 900
 maker_buy_bond_exempt_below_sats = 9000
+maker_buy_bond_exempt_expiration_hours = 1
