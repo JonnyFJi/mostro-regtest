@@ -64,15 +64,27 @@ wallet that `./devenv bitcoin_cli -generate` needs. It can be run again on an
 existing environment: it skips funding and channel opening when the three
 channels already exist.
 
-If mostrod rejects new orders with `maintenance_mode`, or `./devenv start`
-keeps printing `waiting for ... to sync...`, LND is not synced to the
-chain. A regtest chain only advances when a block is mined, so after a few
-hours stopped its last block is stale. Mine one block (from another
-terminal if `start` is waiting):
+A regtest chain only advances when a block is mined. If the environment
+is left idle for several hours, its last block gets old and LND reports
+`synced_to_chain = false`. This has two visible effects:
+
+- `./devenv start` keeps printing `waiting for ... to sync...`.
+- After LND has been unsynced for 10 minutes, mostrod enters maintenance
+  mode and rejects new orders and takes with
+  `The node refused the request. (reason: maintenance_mode)`. Trades in
+  progress can still be released, canceled or disputed.
+
+The fix is to mine one block, from another terminal if `start` is waiting:
 
 ```sh
 ./devenv bitcoin_cli -generate 1
 ```
+
+LND syncs within seconds and `./devenv start` continues. mostrod leaves
+maintenance mode only after LND has stayed synced for 5 minutes, so new
+orders can still be rejected for a few minutes after mining. Both delays
+are mostrod defaults (`[health].lnd_unsynced_fail_after = 600` and
+`lnd_resynced_clear_after = 300`).
 
 # Docker published ports:
 
