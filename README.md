@@ -86,6 +86,16 @@ orders can still be rejected for a few minutes after mining. Both delays
 are mostrod defaults (`[health].lnd_unsynced_fail_after = 600` and
 `lnd_resynced_clear_after = 300`).
 
+Regtest has no miners: a block exists only when you mine it. Lightning nodes
+use the chain to confirm channels and to know they are synced, so after a long
+idle period they can report `synced_to_chain: false` until a new block
+arrives. A new public channel is announced only after it is confirmed, so mine
+blocks after opening one (`./devenv bitcoin_cli -generate 6`). The
+`num_channels` value from `getnetworkinfo` can change from one reading to the
+next and differ between nodes. To check that a channel is ready, use
+`pendingchannels`, `listchannels` or `describegraph` instead; they were stable
+in testing.
+
 # Docker published ports:
 
 - bitcoind
