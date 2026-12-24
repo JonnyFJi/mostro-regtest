@@ -16,12 +16,25 @@ lncli() {
 
 lightning_init() {
   lightning_sync
+  lightning_confirm_pending_channels
   if lightning_channels_ready; then
     info "channels already open, skipping funding"
     return 0
   fi
   lightning_fund
   lightning_open_channels
+}
+
+lightning_confirm_pending_channels() {
+  local lnd_service_name pending
+  for lnd_service_name in mostro_lnd alice_lnd bob_lnd; do
+    pending=$(lncli $lnd_service_name pendingchannels | jq -r '.pending_open_channels | length')
+    if [[ "$pending" != "0" ]]; then
+      info "$lnd_service_name has pending channels, mining blocks to confirm them"
+      bitcoin_cli -generate 6 > /dev/null
+      lnd_wait_for_channel $lnd_service_name
+    fi
+  done
 }
 
 lightning_channels_ready() {
